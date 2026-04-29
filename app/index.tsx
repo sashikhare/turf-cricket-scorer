@@ -2,12 +2,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Keyboard,
   Modal,
   Pressable,
   ScrollView,
   Switch,
   Text,
   TextInput,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { styles } from "../styles/indexStyle";
@@ -383,60 +385,90 @@ export default function HomeScreen() {
         style={styles.startWrapper}
       >
         {/* <View style={styles.startWrapper}> */}
-        <View style={styles.startCard}>
-          <Text style={styles.startTitle}>Cricket Scrorer</Text>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <View style={styles.startCard}>
+            <Text style={styles.startTitle}>Cricket Scrorer</Text>
 
-          <Text style={styles.label}>Number of Overs</Text>
-          <TextInput
-            value={oversInput}
-            onChangeText={setOversInput}
-            keyboardType="numeric"
-            placeholder="e.g. 5"
-            placeholderTextColor="#aaa"
-            style={styles.darkInput}
-          />
+            <Text style={styles.label}>Number of Overs</Text>
+            <TextInput
+              value={oversInput}
+              onChangeText={setOversInput}
+              keyboardType="numeric"
+              placeholder="e.g. 5"
+              placeholderTextColor="#aaa"
+              style={styles.darkInput}
+            />
 
-          <Text style={styles.label}>Number of Wickets</Text>
-          <TextInput
-            value={wicketsInput}
-            onChangeText={setWicketsInput}
-            keyboardType="numeric"
-            placeholder="e.g. 5"
-            placeholderTextColor="#aaa"
-            style={styles.darkInput}
-          />
-          <View style={styles.superOverRow}>
-  <Text style={styles.label}>Super Over</Text>
+            <Text style={styles.label}>Number of Wickets</Text>
+            <TextInput
+              value={wicketsInput}
+              onChangeText={setWicketsInput}
+              keyboardType="numeric"
+              placeholder="e.g. 5"
+              placeholderTextColor="#aaa"
+              style={styles.darkInput}
+            />
+            <View style={styles.superOverRow}>
+              <Text style={styles.label}>Super Over</Text>
 
-  <Switch
-    value={isSuperOverEnabled}
-    onValueChange={setIsSuperOverEnabled}
-  />
+              <Switch
+                value={isSuperOverEnabled}
+                onValueChange={setIsSuperOverEnabled}
+              />
 
-  {isSuperOverEnabled && (
-    <>
-      <Text style={[styles.label, { marginLeft: 10 }]}>
-        Which Over:
-      </Text>
+              {isSuperOverEnabled && (
+                <>
+                  <Text style={[styles.label, { marginLeft: 10 }]}>
+                    Which Over:
+                  </Text>
 
-      <TextInput
-        value={superOverNumber?.toString() || ""}
-        onChangeText={(val) => setSuperOverNumber(parseInt(val))}
-        keyboardType="numeric"
-        style={styles.superOverInput}
-      />
-    </>
-  )}
-</View>
+                  <TextInput
+                    value={superOverNumber?.toString() || ""}
+                    onChangeText={(val) => setSuperOverNumber(parseInt(val))}
+                    keyboardType="numeric"
+                    style={styles.superOverInput}
+                  />
+                </>
+              )}
+            </View>
 
-          <Pressable style={styles.startBtn} onPress={startMatch}>
-            <Text style={styles.startBtnText}>Start Match</Text>
-          </Pressable>
-        </View>
+            <Pressable style={styles.startBtn} onPress={startMatch}>
+              <Text style={styles.startBtnText}>Start Match</Text>
+            </Pressable>
+          </View>
+        </TouchableWithoutFeedback>
         {/* </View> */}
       </LinearGradient>
     );
   }
+
+  const getBallColors = (h: any) => {
+    if (h.type === "out") {
+      return ["#b71c1c", "#f44336"]; // red gradient
+    }
+
+    if (h.runs === 6) {
+      return ["#0d47a1", "#2196f3"]; // blue gradient
+    }
+
+    if (h.runs === 4) {
+      return ["#1b5e20", "#4caf50"]; // green
+    }
+
+    if (h.type === "NB") {
+      return ["#e65100", "#ff9800"]; // 🟠 orange
+    }
+
+    if (h.type === "WD") {
+      return ["#4a148c", "#9c27b0"]; // 🟣 purple
+    }
+
+    if (h.type === "B") {
+      return ["#3e2723", "#795548"]; // 🟤 brown
+    }
+
+    return ["#000000", "#424242"]; // black gradient
+  };
 
   let legalBallCount = 0;
   const isMatchStarted = overs && wicketsLimit;
@@ -557,41 +589,6 @@ export default function HomeScreen() {
       >
         <View style={{ flexDirection: "row", flexWrap: "center" }}>
           {history.map((h, index) => {
-            let bgColor = "#eee";
-            let textColor = "#000";
-            let fontWeight: "normal" | "bold" = "normal";
-
-            if (h.type === "out") {
-              bgColor = "red";
-              textColor = "white";
-              fontWeight = "bold";
-            } else if (h.runs === 4) {
-              bgColor = "blue";
-              textColor = "white";
-              fontWeight = "bold";
-            } else if (h.runs === 6) {
-              bgColor = "green";
-              textColor = "white";
-              fontWeight = "bold";
-            } else if (h.type === "NB") {
-              bgColor = "#ff9800"; // orange
-              textColor = "#fff";
-              fontWeight = "bold";
-            } else if (h.type === "WD") {
-              bgColor = "#8e24aa"; // purple
-              textColor = "#fff";
-              fontWeight = "bold";
-            } else if (h.type === "B") {
-              bgColor = "#6d4c41"; // brown
-              textColor = "#fff";
-            } else {
-              // normal runs (0,1,2,3)
-              if (h.runs === 0) bgColor = "#bdbdbd";
-              else if (h.runs === 1 || 2 || 3) bgColor = "#42a5f5";
-              // else if (h.runs === 2) bgColor = "#64b5f6";
-              // else if (h.runs === 3) bgColor = "#42a5f5";
-            }
-
             const isLegal = h.type !== "NB" && h.type !== "WD";
 
             if (isLegal) {
@@ -602,7 +599,8 @@ export default function HomeScreen() {
                 key={index}
                 // style={{ flexDirection: "row", alignItems: "center" }}
               >
-                <View
+                <LinearGradient
+                  colors={getBallColors(h)}
                   key={index}
                   style={{
                     width: 40,
@@ -611,7 +609,7 @@ export default function HomeScreen() {
                     justifyContent: "center",
                     alignItems: "center",
                     margin: 5,
-                    backgroundColor: bgColor,
+                    // backgroundColor: bgColor,
                     borderWidth: 1,
                     borderColor: "#ccc",
                     shadowColor: "#000",
@@ -619,10 +617,10 @@ export default function HomeScreen() {
                     shadowRadius: 3,
                   }}
                 >
-                  <Text style={{ color: textColor, fontWeight }}>
+                  <Text style={{ color: "#fff", fontWeight: "bold" }}>
                     {renderExtraText(h.type, h.runs)}
                   </Text>
-                </View>
+                </LinearGradient>
                 {isLegal && legalBallCount % 6 === 0 && (
                   <Text style={{ fontWeight: "bold" }}>|</Text>
                 )}
