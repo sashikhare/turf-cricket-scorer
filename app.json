@@ -31,21 +31,21 @@
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-    "plugins": [
-      "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/splash.png",
-          "imageWidth": 300,
-          "resizeMode": "cover",
-          "backgroundColor": "#000000",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
-        }
-      ]
-    ],
+    // "plugins": [
+    //   "expo-router",
+    //   [
+    //     "expo-splash-screen",
+    //     {
+    //       "image": "./assets/splash.png",
+    //       "imageWidth": 300,
+    //       "resizeMode": "cover",
+    //       "backgroundColor": "#000000",
+    //       "dark": {
+    //         "backgroundColor": "#000000"
+    //       }
+    //     }
+    //   ]
+    // ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
